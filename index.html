@@ -54,7 +54,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--r)}
 #box{background:var(--box);color:#fff;border-radius:22px;padding:20px clamp(12px,3vw,28px);margin-bottom:16px;box-shadow:inset 0 2px 0 #4c4340,inset 0 -6px 0 #181413}
 #box .hint{color:#d3c5bd}
 #box .seg label{box-shadow:inset 0 0 0 1.5px #6b5d56}#box .seg label:has(:checked){background:var(--y);color:#241712}
-#box button{background:#443a36;color:#fff;box-shadow:none}
+#box button{background:#443a36;color:#fff;box-shadow:none}#melN{color:#d3c5bd}
 .tr{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;margin-bottom:7px;font-size:15px;font-weight:650}
 .st{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:clamp(2px,.6vw,7px)}
 #box .st button{min-height:46px;padding:0;border-radius:5px;background:color-mix(in srgb,var(--c) 26%,#2b2523);box-shadow:inset 0 -4px 0 #0005}
@@ -103,12 +103,12 @@ footer{max-width:1040px;margin:auto;padding:4px 16px 40px;font-size:14px}footer 
 <fieldset class="seg"><legend>Dateien aufteilen</legend><label><input type="radio" name="cut" id="c1" value="pause" checked>An Sprechpausen</label><label><input type="radio" name="cut" id="c0" value="file">Eine Datei = ein Eintrag</label></fieldset></div>
 <label class="sl" id="gapBox"><span>Pause, ab der ein neues Wort beginnt <output id="gapO"></output></span><input type="range" id="gap" min="0.1" max="1.2" step="0.02"></label>
 <button id="recut">Alles neu aufteilen</button></details><div class="fwd"><button data-go="1">Zurück</button><button class="main" data-go="3" id="n2">Weiter</button></div></section>
-<div id="box" data-step="3" hidden><h2>Beat aussuchen</h2><details class="help" id="h3"><summary>So geht’s</summary><ol><li>Tippe auf einen Musikstil. Du hörst sofort, wie er klingt.</li><li>Schieb den Regler, wenn es schneller oder langsamer sein soll.</li><li>„Andere Melodie“ würfelt eine neue Melodie. Probiere es ruhig oft.</li><li>Für Profis: Klappe „Eigenen Rhythmus bauen“ auf und tippe auf die bunten Tasten.</li></ol></details><fieldset class="seg" id="styles"><legend hidden>Musikstil</legend></fieldset>
+<div id="box" data-step="3" hidden><h2>Beat aussuchen</h2><details class="help" id="h3"><summary>So geht’s</summary><ol><li>Tippe auf einen Musikstil. Du hörst sofort, wie er klingt.</li><li>Schieb den Regler, wenn es schneller oder langsamer sein soll.</li><li>„Andere Melodie“ würfelt eine neue Melodie. Mit „Vorige Melodie“ kommst du zurück.</li><li>Für Profis: Klappe „Eigenen Rhythmus bauen“ auf und tippe auf die bunten Tasten.</li></ol></details><fieldset class="seg" id="styles"><legend hidden>Musikstil</legend></fieldset>
 <div id="own" hidden><div class="row"><label class="chk" style="position:relative;background:var(--y);color:#241712;border-radius:12px;padding:0 16px">Musikdatei auswählen<input type="file" id="music" accept="audio/*,.m4a,.mp3,.wav,.aac" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label><span id="mname" style="overflow-wrap:anywhere"></span></div>
 <div class="row" id="mopt" hidden style="margin:10px 0"><button id="half">Tempo halbieren</button><button id="dbl">Tempo verdoppeln</button><label class="chk"><input type="checkbox" id="addBeat">Beat dazu mischen</label></div>
 <div class="msg" id="err2" role="alert" hidden></div></div>
 <label class="sl" id="bpmBox"><span>Langsam oder schnell <output id="bpmO"></output></span><input type="range" id="bpm" min="65" max="140" step="1"></label>
-<button id="mel">Andere Melodie</button>
+<div class="row" id="melR"><button id="mel">Andere Melodie</button><button id="melB">Vorige Melodie</button><span id="melN" role="status"></span></div>
 <details class="more" id="rh"><summary>Eigenen Rhythmus bauen</summary><p class="hint">Jede Taste ist ein Schlag. Leuchtende Tasten hörst du.</p><div id="seq"></div><button id="patReset">Rhythmus zurücksetzen</button></details><div class="fwd"><button data-go="2">Zurück</button><button class="main" data-go="4" id="n3">Weiter</button></div></div>
 <section id="s4" data-step="4" hidden><h2>Stimme einstellen</h2><details class="help" id="h4"><summary>So geht’s</summary><ol><li>Tippe an, ob deine Stimme rappen oder singen soll. Du hörst es sofort.</li><li>Such dir aus, wie du üben willst. Beim Quiz hast du Zeit, die Übersetzung selbst zu sagen.</li><li>Ist die Stimme zu leise? Schieb den Regler „Stimme“ nach rechts.</li><li>Gefällt dir alles? Gib den Einstellungen unten einen Namen und speichere sie.</li></ol></details>
 <fieldset class="seg cards"><legend>So klingt die Stimme</legend><label><input type="radio" name="voice" id="v0" value="mix" checked>Rap und Gesang<small>Erst sprechen, dann singen</small></label><label><input type="radio" name="voice" id="v1" value="sing">Nur Gesang<small>Alles auf eine Melodie</small></label><label><input type="radio" name="voice" id="v2" value="rap">Nur Rap<small>Gesprochen im Takt</small></label></fieldset>
@@ -370,13 +370,15 @@ function analyseMusic(L, R) {
 }
 
 // ---- Songaufbau ----
+// weitere Akkordfolgen: jede neue Melodie bringt auch andere Harmonien mit
+const PROG = { maj: [[5, 3, 0, 4], [0, 5, 3, 4], [3, 0, 4, 5]], min: [[0, 3, 5, 6], [0, 6, 5, 6], [5, 6, 0, 2]] };
 function arrange(o, clips) {
-  const st = STYLES[o.style] || STYLES.pop, bpm = o.music ? o.music.bpm : o.bpm, beat = 60 / bpm * SR, six = 60 / bpm / 4;
+  const base = STYLES[o.style] || STYLES.pop, st = { ...base, chords: [base.chords, ...PROG[base.scale === MIN ? 'min' : 'maj']][(o.seed - 1) % 4] }, bpm = o.music ? o.music.bpm : o.bpm, beat = 60 / bpm * SR, six = 60 / bpm / 4;
   const per = o.pairs ? 2 : 1, items = []; for (let i = 0; i < clips.length; i += per) items.push(clips.slice(i, i + per).map((c, k) => i + k));
   const size = o.pairs ? 4 : 8, blocks = []; for (let i = 0; i < items.length; i += size) blocks.push(items.slice(i, i + size));
   if (blocks.length > 1 && blocks[blocks.length - 1].length === 1 && o.pairs) blocks[blocks.length - 2].push(...blocks.pop());
   const bars = [], words = [], add = (n, sec, hook) => { for (let i = 0; i < n; i++) bars.push({ sec, i, n, hook }); };
-  if (o.preview) { bars.push({ sec: 'intro', i: 2, n: 4 }); if (!blocks.length) { add(2, 'break', true); add(2, 'chorus'); } } else add(o.music ? 2 : 4, 'intro');
+  if (o.preview) { bars.push({ sec: 'intro', i: 2, n: 4 }, { sec: 'intro', i: 3, n: 4 }); if (!blocks.length) { add(2, 'break', true); add(2, 'chorus'); } } else add(o.music ? 2 : 4, 'intro');
   blocks.forEach((bl, bi) => {
     for (let r = 0; r < o.reps; r++) {
       const sung = o.voice === 'sing' || (o.voice === 'mix' && r % 2 === 1) || (o.voice === 'mix' && o.reps === 1 && bi % 2 === 1);
@@ -452,10 +454,10 @@ function render(o, clips, music, progress = () => { }) {
       if (hitC[s] === 'x') tones.forEach((d, k) => { let m = note(d, cBase + (st.power ? -12 : 0)); if (!st.power) while (m > cBase + 15) m -= 12; mixInto(L, R, ins.tone(st.c, m, end ? A.beat / SR * 3 : s6 * st.cl), tm(bar, s) + k * 90, (st.power ? .34 : .17) * (sec === 'verse' ? .85 : 1), (k - 1) * .25, S, .22); });
       if (!quiet && hitB[s] === 'x') { let m = note(c0, bBase); while (m > 45) m -= 12; mixInto(L, R, ins.tone(st.b, m, end ? A.beat / SR * 3 : s6 * 1.8), tm(bar, s), .42, 0, S, 0); }
       if (!end && (sec === 'chorus' || sec === 'intro') && s % 2 === 0) { const d = ch + [0, 2, 4, 7][arp[s / 2]]; mixInto(L, R, ins.tone(st.arp, note(d, cBase + 12), s6 * 2), tm(bar, s), sec === 'intro' ? .2 : .11, s % 4 ? .5 : -.5, S, .35); }
-      if (!end && (b.hook || (sec === 'intro' && b.i >= 2)) && hook[s]) {
+      if (!end && !quiet && hook[s]) { // Melodie: vorn in Intro und Zwischenspiel, leiser unter der Stimme
         let len = 1; while (s + len < 16 && !hook[s + len]) len++;
         let d = ch + 4 + hm[s + (b.i % 2) * 16]; if (s % 8 === 0) d = ch + [0, 2, 4][Math.abs(hm[s]) % 3]; let m = note(d, cBase + 12); while (m > cBase + 26) m -= 12;
-        mixInto(L, R, ins.tone(st.lead, m, s6 * Math.min(len, 4) * .95), tm(bar, s), .24, 0, S, .4);
+        mixInto(L, R, ins.tone(st.lead, m, s6 * Math.min(len, 4) * .95), tm(bar, s), sec === 'verse' ? .13 : sec === 'chorus' ? .16 : .3, 0, S, .4);
       }
     }
     if (st.pad && !end && sec !== 'verse') tones.slice(0, 3).forEach((d, k) => { let m = note(d, cBase); while (m > cBase + 14) m -= 12; mixInto(L, R, ins.tone('pad', m, six * 16 / SR), tm(bar, 0), .1, (k - 1) * .6, S, .2); });
@@ -627,7 +629,7 @@ function sync() { // Regler und Tasten
   $('gap').value = S.gap; $('gapO').textContent = N(+S.gap) + ' s'; $('bpm').value = S.bpm; $('bpmO').textContent = 'Tempo ' + S.bpm; for (const k of ['vv', 'mv']) { $(k).value = S[k]; $(k + 'O').textContent = Math.round(S[k] * 100) + ' %'; }
   for (const k of ['pairs', 'cut', 'voice', 'form', 'reps', 'style']) for (const r of document.getElementsByName(k)) r.checked = r.value === String(S[k]);
   $('shuffle').checked = S.shuffle; $('addBeat').checked = S.addBeat; if (document.activeElement !== $('title')) $('title').value = S.title;
-  const own = S.style === 'own'; $('own').hidden = !own; $('bpmBox').hidden = own; $('rh').hidden = own && !S.addBeat; $('patReset').hidden = !S.pat; $('mel').hidden = S.voice === 'rap' && own; $('mopt').hidden = !music;
+  const own = S.style === 'own'; $('own').hidden = !own; $('bpmBox').hidden = own; $('rh').hidden = own && !S.addBeat; $('patReset').hidden = !S.pat; $('melR').hidden = own && (S.voice === 'rap' || !clips.length); $('melN').textContent = 'Melodie ' + S.seed; $('melB').disabled = S.seed < 2; $('mopt').hidden = !music;
   $('mname').textContent = music ? `${music.name}, Tempo ${N(music.info.bpm)}` : 'Song oder Instrumental, das im Hintergrund läuft.';
   $('qz').hidden = !pairOn(); if (!pairOn() && S.form === 'quiz') { S.form = 'normal'; $('f0').checked = true; }
   const P = pat(); for (const b of $('seq').querySelectorAll('button')) b.setAttribute('aria-pressed', P[b.dataset.r][b.dataset.s] === 'x');
@@ -654,7 +656,7 @@ let seeking = false;
 player.onplay = () => { stopPreview(); clipA.pause(); live = { a: player, bpm: song.bpm, starts: song.starts }; $('pp').innerHTML = PAUSE; $('pp').ariaLabel = 'Pause'; frame(); };
 player.onpause = () => { $('pp').innerHTML = PLAY; $('pp').ariaLabel = 'Abspielen'; frame(); };
 // ---- Vorhören: kurze Schleife, die jeder Änderung sofort folgt ----
-let pvOn = false, pvW = null, pvBusy = false, pvAgain = false, pvT, pvAt = 0, pvUrl = null, pvMus = null, pvNow = null, unlocked = false;
+let pvOn = false, pvW = null, pvBusy = false, pvAgain = false, pvT, pvAt = 0, pvUrl = null, pvMus = null, pvNow = null, pvStart = false, unlocked = false;
 const per = () => pairOn() ? 2 : 1;
 function pvUi() { $('pvb').innerHTML = pvOn ? svg('M6 6h12v12H6z') : PLAY; $('pvb').ariaLabel = pvOn ? 'Vorhören stoppen' : 'Vorhören'; $('pvt').textContent = !pvOn ? 'Vorhören' : pvBusy && small.paused ? 'Einen Moment …' : 'Du hörst gerade'; const v = clips.length && $('pvVoice').checked; $('pvl').hidden = !clips.length; $('pvn').hidden = !v || clips.length <= 2 * per(); const n = pvNow?.used ? pvNow.used : 2 * per(); $('pvw').textContent = v ? Array.from({ length: Math.min(n, clips.length - pvAt) }, (_, i) => nameOf(pvAt + i)).join(', ') : 'nur die Musik'; }
 function stopPreview() { pvOn = false; clearTimeout(pvT); small.pause(); pvUi(); frame(); }
@@ -673,7 +675,7 @@ function startPv() {
 }
 const pvFail = () => { stopPreview(); $('pvw').textContent = 'Das Vorhören hat nicht geklappt. Tippe noch einmal.'; };
 function hearPv(d) {
-  const at = pvNow && !small.paused && small.duration > .5 ? small.currentTime * pvNow.bpm / d.bpm % d.sec : 0, old = pvUrl; pvNow = d; pvUrl = URL.createObjectURL(new Blob([d.wav], { type: 'audio/wav' }));
+  const at = pvNow && !pvStart && !small.paused && small.duration > .5 ? small.currentTime * pvNow.bpm / d.bpm % d.sec : 0, old = pvUrl; pvStart = false; pvNow = d; pvUrl = URL.createObjectURL(new Blob([d.wav], { type: 'audio/wav' }));
   small.onloadedmetadata = () => { if (at) small.currentTime = at; }; small.src = pvUrl; small.play().then(() => { live = { a: small, bpm: d.bpm, starts: [0] }; pvUi(); frame(); }).catch(e => { if (e.name === 'NotAllowedError') { stopPreview(); unlocked = false; $('pvw').textContent = 'Fertig. Tippe auf den roten Knopf.'; } }); if (old) setTimeout(() => URL.revokeObjectURL(old), 500);
 }
 $('pvb').onclick = () => pvOn ? stopPreview() : preview(); $('pvVoice').onchange = () => { pvUi(); if (pvOn) preview(); };
@@ -774,7 +776,7 @@ document.addEventListener('change', e => { const t = e.target; if (t.type !== 'r
 for (const k of ['bpm', 'vv', 'mv']) $(k).oninput = e => { S[k] = +e.target.value; changed(); sync(); };
 for (const k of ['shuffle', 'addBeat']) $(k).onchange = e => { S[k] = e.target.checked; changed(); sync(); };
 $('title').oninput = e => { S.title = e.target.value; changed(); };
-$('mel').onclick = () => { S.seed++; changed(); preview(); }; $('patReset').onclick = () => { S.pat = null; changed(); sync(); };
+const newMel = d => { S.seed = Math.max(1, S.seed + d); pvStart = true; changed(); sync(); preview(); }; $('mel').onclick = () => newMel(1); $('melB').onclick = () => newMel(-1); $('patReset').onclick = () => { S.pat = null; changed(); sync(); };
 $('seq').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = { ...pat() }, r = b.dataset.r, s = +b.dataset.s; p[r] = p[r].slice(0, s) + (p[r][s] === 'x' ? '.' : 'x') + p[r].slice(s + 1); S.pat = p; changed(); sync(); };
 async function loadMusic(name, buf, info) { const a = await decode(buf), L = new Float32Array(a.getChannelData(0)), R = a.numberOfChannels > 1 ? new Float32Array(a.getChannelData(1)) : L; if (L.length < 44100 * 4) throw 0; music = { name, buf, L, R, info: info || analyseMusic(L, R) }; }
 $('music').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; show('err2'); stopPreview(); $('mname').textContent = 'Tempo und Tonart werden erkannt …'; await new Promise(r => setTimeout(r, 30)); try { await loadMusic(f.name, await f.arrayBuffer()); changed(true); preview(); } catch (x) { show('err2', x === 0 ? 'Die Musik ist zu kurz. Sie sollte mindestens 4 Sekunden dauern.' : 'Diese Musikdatei lässt sich nicht lesen. Gekaufte oder gestreamte Titel mit Kopierschutz gehen nicht, mp3 und m4a schon.'); } sync(); };
